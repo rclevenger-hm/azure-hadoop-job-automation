@@ -10,6 +10,8 @@ Inspect the durable job's submission ID, exact statusdir, cluster and submitted 
 
 WebHCat job retention must exceed the 24-hour recovery window, plus operational lag. Reconciliation scans pages in ascending job ID order, so large shared histories can delay recovery. More than one matching job or non-progressing pages stops automatic attachment. Missing/temporarily unavailable already-attached jobs retain their active state and produce reconciliation error telemetry; investigate rather than treating them as failed.
 
+The local client reports an unknown outcome after a transport failure or a server error on submission or cancellation. Retry submission with the identical input file and the exact printed `--key`; do not generate a new key. For cancellation, inspect the existing job with `status JOB_ID` before retrying. The client does not retry either mutation automatically.
+
 ## Queue and cancellation
 
 The jobs-poison queue is retained for investigation. Malformed messages need repair/removal; legitimate jobs can be redispatched by the timer only while QUEUED. The hourly queue count alarm covers total queued/poison backlog; it is not an immediate per-poison-message alarm. Inspect both queues during incidents.
